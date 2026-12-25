@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Play, ArrowRight } from "lucide-react";
 import { asset } from "../../shared";
 
 const heroSlides = [
@@ -37,9 +36,9 @@ export default function HeroSection() {
   }, []);
 
   return (
-    <section id="home" className="hero dynamic-hero relative overflow-hidden">
+    <section className="hero dynamic-hero">
       <div className="hero-grid">
-        <div className="hero-copy reveal">
+        <div className="hero-copy">
           <p className="eyebrow">{slide.eyebrow}</p>
 
           <h1>{slide.title}</h1>
@@ -48,7 +47,7 @@ export default function HeroSection() {
 
           <div className="hero-actions">
             <Link className="button primary" to="/contact">
-              Start a Project <ArrowRight size={18} strokeWidth={2} />
+              Start a Project
             </Link>
 
             <Link className="button secondary" to="/services">
@@ -56,15 +55,8 @@ export default function HeroSection() {
             </Link>
           </div>
 
-          <div className="mt-10 flex items-center gap-4 text-sm font-semibold text-white/90">
-            <button className="flex items-center gap-2 w-12 h-12 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 transition-all text-white" aria-label="Watch overview">
-              <Play size={16} strokeWidth={2.5} />
-            </button>
-            <span>Watch overview</span>
-          </div>
-
           <div
-            className="hero-tabs mt-12"
+            className="hero-tabs"
             aria-label="Hero slide selector"
           >
             {heroSlides.map((item, index) => (
@@ -80,7 +72,7 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <div className="hero-photo-card reveal">
+        <div className="hero-photo-card">
           <img src={slide.image} alt="" />
 
           <div className="hero-photo-caption">

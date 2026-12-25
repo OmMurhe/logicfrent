@@ -1,6 +1,4 @@
-@import "tailwindcss";
-
-:root {
+@import "tailwindcss";:root {
   --ink: #071526;
   --muted: #5a6677;
   --line: #d9e1ea;
