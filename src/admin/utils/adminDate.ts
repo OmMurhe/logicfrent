@@ -1,3 +1,12 @@
+function parseApiDate(value: string): Date {
+  // Backend stores UTC timestamps (DateTime.UtcNow). SQL Server/EF may return
+  // DateTimeKind.Unspecified, which serializes without a timezone marker.
+  // Without a marker JS treats date-time strings as local time, which makes
+  // IST users see UTC values. Treat timezone-less values as UTC.
+  const hasTimezone = /([zZ]|[+-]\d{2}:\d{2})$/.test(value);
+  return new Date(hasTimezone ? value : `${value}Z`);
+}
+
 export function formatAdminDate(
   value: string | null | undefined
 ): string {
@@ -5,7 +14,7 @@ export function formatAdminDate(
     return "—";
   }
 
-  const date = new Date(value);
+  const date = parseApiDate(value);
 
   if (Number.isNaN(date.getTime())) {
     return "—";
@@ -26,7 +35,7 @@ export function formatAdminDateTime(
     return "—";
   }
 
-  const date = new Date(value);
+  const date = parseApiDate(value);
 
   if (Number.isNaN(date.getTime())) {
     return "—";

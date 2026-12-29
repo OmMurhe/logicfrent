@@ -62,6 +62,7 @@ export default function AdminApplicationsPage() {
   const detailsRequestId = useRef(0);
   const updatingRef = useRef(false);
   const downloadingRef = useRef(false);
+  const previewDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     return () => {
@@ -86,6 +87,20 @@ export default function AdminApplicationsPage() {
         URL.revokeObjectURL(previewUrl);
       }
     };
+  }, [previewUrl]);
+
+  useEffect(() => {
+    const dialog = previewDialogRef.current;
+    if (!previewUrl) {
+      if (dialog?.open) {
+        dialog.close();
+      }
+      return;
+    }
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
   }, [previewUrl]);
 
   function clearPreview() {
@@ -563,32 +578,51 @@ export default function AdminApplicationsPage() {
       )}
 
       {previewUrl && (
-        <div
-          role="dialog"
+        <dialog
+          ref={previewDialogRef}
           aria-label="Resume preview"
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-[#041020]/80 p-4 backdrop-blur-xs"
+          onCancel={(event) => {
+            event.preventDefault();
+            clearPreview();
+          }}
+          className="fixed inset-0 z-[120] m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-[#041020]/80 p-4 backdrop-blur-xs"
         >
-          <div className="flex h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-              <h3 className="m-0 text-sm font-extrabold text-[#071d38]">
-                Resume Preview
-              </h3>
-              <button
-                type="button"
-                aria-label="Close preview"
-                onClick={clearPreview}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 cursor-pointer"
-              >
-                <X size={18} />
-              </button>
+          <div className="flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
+              <div className="min-w-0">
+                <h3 className="m-0 truncate text-sm font-extrabold text-[#071d38]">
+                  Resume Preview
+                  {selectedApplication?.resumeFileName
+                    ? ` — ${selectedApplication.resumeFileName}`
+                    : ""}
+                </h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void downloadResume()}
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  <Download size={15} />
+                  Download
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close preview"
+                  onClick={clearPreview}
+                  className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
             <iframe
               title="Resume PDF preview"
               src={previewUrl}
-              className="h-full w-full flex-1 border-0"
+              className="h-full w-full flex-1 border-0 bg-slate-100"
             />
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );
