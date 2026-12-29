@@ -1,9 +1,30 @@
 # LogicBridge React
 
-Open preview/index.html for a standalone snapshot of the site. Edit the files in src for ongoing development. The snapshot does not update automatically.
+React 18 + TypeScript + Vite + Tailwind CSS v4 frontend for the LogicBridge public website and Admin Portal.
 
-Use Node.js 22.12+ and npm. Run npm install, then npm run dev and open the URL printed by Vite. Run npm test to check page rendering and local image paths. Run npm run build to generate dist and npm run preview to check that build.
+## Requirements and commands
 
-The five HTML entry points preserve the existing URLs and metadata. App.jsx renders the homepage. PageApp.jsx handles services, service details, careers and contact. shared.jsx contains the logo, navigation and response handling. Images are in public/assets.
+Node.js 22.12+ and npm.
 
-Deploy the contents of dist. The hosting server needs to serve POST /api/contact and POST /api/careers on the same origin. The original folder did not include a backend. Do not rely on the standalone preview for form delivery.
+```powershell
+npm install
+npm run dev      # local development (/api proxied to https://localhost:7296)
+npx tsc --noEmit # TypeScript check
+npm test         # render smoke tests, including asset path and 404 checks
+npm run build    # production build into dist
+npm run preview  # preview the production build
+```
+
+Deploy the contents of `dist`. The host must serve `/api/*` from the LogicBridge backend on the same origin (or configure CORS on the API for a separate origin) and fall back to `index.html` for non-API client routes. `public/robots.txt` disallows `/admin/`, and `public/sitemap.xml` lists public pages only.
+
+## Structure
+
+- `src/routes/AppRoutes.tsx` — public routes, Admin Portal route, and public 404 catch-all.
+- `src/layouts/MainLayout.tsx` — shared public navigation/footer.
+- `src/pages/` — Home, Services, ServiceDetail, Careers, Contact, NotFoundPage.
+- `src/admin/` — Admin Portal: auth context, API client with silent refresh, routes, dashboard, enquiries/applications with detail drawers, audit logs, storage maintenance, profile, password recovery, and shared UI components.
+- `src/hooks/usePageMeta.ts` + `src/constants/seo.ts` — per-route title, description, canonical URL, and robots directives (admin and 404 are `noindex`).
+- `src/styles.css` — Tailwind v4 import plus the shared design tokens/components, including `prefers-reduced-motion` handling.
+- `public/assets/` — logos and page imagery.
+
+`/admin/*` uses the same JWT access/refresh session pattern as the backend. Production never hardcodes credentials; initial admin credentials are supplied to the API through environment configuration.
