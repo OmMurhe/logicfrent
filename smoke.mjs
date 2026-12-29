@@ -43,6 +43,7 @@ try {
   }
 
   render("/");
+  render("/products/logichrms");
   render("/careers");
   render("/contact");
 
@@ -62,6 +63,9 @@ try {
   for (const path of serviceLinks) {
     render(path);
   }
+
+  const notFoundMarkup = render("/this-page-does-not-exist");
+  assert.match(notFoundMarkup, /404/);
 
   console.log("\nAll smoke tests passed.");
 } finally {
